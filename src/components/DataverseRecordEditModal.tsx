@@ -10,8 +10,11 @@ import {
   Shield,
   FileText,
   CheckCircle2,
+  Tag,
+  Lightbulb,
 } from "lucide-react";
 import { IP_Patent, IP_Trademark, IP_Copyright } from "../types";
+import { autoClassifyPatent, autoClassifyPatentWithAI, AutoClassifyResult } from "../utils/ipcClassificationUtils";
 
 interface DataverseRecordEditModalProps {
   isOpen: boolean;
@@ -33,8 +36,29 @@ export const DataverseRecordEditModal: React.FC<DataverseRecordEditModalProps> =
 }) => {
   const [formData, setFormData] = useState<any>({ ...record });
   const [changeSummary, setChangeSummary] = useState<string>("");
+  const [isClassifying, setIsClassifying] = useState<boolean>(false);
+  const [classifyResult, setClassifyResult] = useState<AutoClassifyResult | null>(null);
 
   if (!isOpen) return null;
+
+  const handleAutoClassify = async () => {
+    setIsClassifying(true);
+    try {
+      const title = formData.title || "";
+      const desc = formData.abstract || "";
+      const result = await autoClassifyPatentWithAI(title, desc);
+      setClassifyResult(result);
+      setFormData((prev: any) => ({
+        ...prev,
+        ipcCode: result.primaryIPC.code,
+        naceCode: result.primaryNACE.code,
+      }));
+    } catch (err) {
+      console.warn("Auto classify error:", err);
+    } finally {
+      setIsClassifying(false);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,6 +137,77 @@ export const DataverseRecordEditModal: React.FC<DataverseRecordEditModalProps> =
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2.5 text-white"
                 />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-gray-300 font-semibold">Patent Abstract / Technical Spec:</label>
+                  <button
+                    type="button"
+                    onClick={handleAutoClassify}
+                    disabled={isClassifying}
+                    className="flex items-center gap-1 px-2.5 py-1 rounded bg-gradient-to-r from-amber-600 to-[#8B0000] hover:from-amber-500 hover:to-[#a60505] text-white font-bold text-[10px] shadow transition-all cursor-pointer"
+                  >
+                    <Sparkles className={`w-3 h-3 text-amber-200 ${isClassifying ? "animate-spin" : ""}`} />
+                    <span>{isClassifying ? "AI Classifying..." : "AI Auto-Classify (IPC / NACE)"}</span>
+                  </button>
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Enter patent description or claims abstract to trigger automated IPC & NACE classification..."
+                  value={formData.abstract || ""}
+                  onChange={(e) => setFormData({ ...formData, abstract: e.target.value })}
+                  className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2 text-white placeholder-gray-500"
+                />
+              </div>
+
+              {classifyResult && (
+                <div className="p-2.5 rounded-lg bg-[#270e28] border border-amber-500/40 space-y-1.5 animate-fadeIn">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-amber-300 flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-amber-400" />
+                      AI Recommended Classification:
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                      {classifyResult.primaryIPC.relevance}% Match
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[10px]">
+                    <div className="p-1.5 rounded bg-[#180719] border border-[#48183a]">
+                      <span className="text-gray-400 block font-semibold">IPC Code:</span>
+                      <span className="text-rose-300 font-mono font-bold">{classifyResult.primaryIPC.code}</span>
+                      <p className="text-gray-300 text-[9px] truncate">{classifyResult.primaryIPC.title}</p>
+                    </div>
+                    <div className="p-1.5 rounded bg-[#180719] border border-[#48183a]">
+                      <span className="text-gray-400 block font-semibold">NACE Sector:</span>
+                      <span className="text-cyan-300 font-mono font-bold">{classifyResult.primaryNACE.code}</span>
+                      <p className="text-gray-300 text-[9px] truncate">{classifyResult.primaryNACE.title}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-gray-300 font-semibold mb-1">IPC Code (Int'l Patent Classification):</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. G06F 21/64"
+                    value={formData.ipcCode || ""}
+                    onChange={(e) => setFormData({ ...formData, ipcCode: e.target.value })}
+                    className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2.5 text-rose-300 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-gray-300 font-semibold mb-1">NACE Economic Activity Code:</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. J62.01"
+                    value={formData.naceCode || ""}
+                    onChange={(e) => setFormData({ ...formData, naceCode: e.target.value })}
+                    className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2.5 text-cyan-300 font-mono"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">

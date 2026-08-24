@@ -44,6 +44,8 @@ export interface IP_Patent {
   confidentialityLevel: "Public" | "Internal" | "Restricted";
   claimsCount?: number;
   abstract?: string;
+  ipcCode?: string;
+  naceCode?: string;
 }
 
 export interface IP_Trademark {

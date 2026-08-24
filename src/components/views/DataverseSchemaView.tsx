@@ -67,6 +67,8 @@ import {
   saveAuditLogToFirestore,
 } from "../../firebase";
 import { suggestIpCategory } from "../../utils/ipClassifier";
+import { autoClassifyPatent, autoClassifyPatentWithAI, AutoClassifyResult } from "../../utils/ipcClassificationUtils";
+import { StatusBadge } from "../StatusBadge";
 import { AuditTrailModule } from "./AuditTrailModule";
 import { CsvImportModal } from "./CsvImportModal";
 
@@ -218,7 +220,45 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
     ipType: "Patent",
     confidentialityLevel: "Restricted",
     claimsCount: 20,
+    abstract: "Distributed post-quantum cryptographic lattice ledger and polymorphic schema synchronizer for Dataverse IP provenance records.",
+    ipcCode: "G06F 21/64",
+    naceCode: "J62.01",
   });
+
+  // AI Auto-Classification for IPC & NACE
+  const [patentClassificationResult, setPatentClassificationResult] = useState<AutoClassifyResult | null>(null);
+  const [isAutoClassifyingPatent, setIsAutoClassifyingPatent] = useState<boolean>(false);
+
+  const handleTriggerAutoClassify = async () => {
+    setIsAutoClassifyingPatent(true);
+    try {
+      const title = newPatent.title || "";
+      const desc = newPatent.abstract || inputDescription || "";
+      const res = await autoClassifyPatentWithAI(title, desc);
+      setPatentClassificationResult(res);
+      setNewPatent((prev) => ({
+        ...prev,
+        ipcCode: res.primaryIPC.code,
+        naceCode: res.primaryNACE.code,
+      }));
+      showNotificationToast(
+        `AI Auto-Classified: IPC ${res.primaryIPC.code} (${res.primaryIPC.relevance}%) & NACE ${res.primaryNACE.code} (${res.primaryNACE.relevance}%)`
+      );
+    } catch (err: any) {
+      console.warn("Auto classification error:", err);
+    } finally {
+      setIsAutoClassifyingPatent(false);
+    }
+  };
+
+  const handleApplyClassifyCode = (ipc: string, nace: string) => {
+    setNewPatent((prev) => ({
+      ...prev,
+      ipcCode: ipc,
+      naceCode: nace,
+    }));
+    showNotificationToast(`Applied IPC ${ipc} & NACE ${nace} to Patent state`);
+  };
 
   // New Trademark Form State
   const [newTrademark, setNewTrademark] = useState<Partial<IP_Trademark>>({
@@ -1694,9 +1734,7 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
                       </td>
                       <td className="p-3">{asset.jurisdiction}</td>
                       <td className="p-3 whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/70 text-emerald-300 border border-emerald-800">
-                          {asset.status}
-                        </span>
+                        <StatusBadge status={asset.status} />
                       </td>
                       <td className="p-3 whitespace-nowrap text-gray-400">{asset.date}</td>
                       <td className="p-3 whitespace-nowrap">
@@ -1793,14 +1831,26 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
                         />
                       </td>
                       <td className="p-3 font-mono font-bold text-rose-300">{p.patentNumber}</td>
-                      <td className="p-3 font-semibold text-white max-w-xs truncate" title={p.title}>
-                        {p.title}
+                      <td className="p-3 font-semibold text-white max-w-xs">
+                        <div className="truncate" title={p.title}>{p.title}</div>
+                        {(p.ipcCode || p.naceCode) && (
+                          <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+                            {p.ipcCode && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#361133] text-rose-300 border border-[#591d45] font-semibold" title={`IPC: ${p.ipcCode}`}>
+                                IPC: {p.ipcCode}
+                              </span>
+                            )}
+                            {p.naceCode && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#102434] text-cyan-300 border border-[#1b3d56] font-semibold" title={`NACE: ${p.naceCode}`}>
+                                NACE: {p.naceCode}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td className="p-3">{p.jurisdiction}</td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-800">
-                          {p.status}
-                        </span>
+                        <StatusBadge status={p.status} />
                       </td>
                       <td className="p-3 whitespace-nowrap text-gray-400">{p.filingDate}</td>
                       <td className="p-3 whitespace-nowrap font-semibold text-amber-300">{p.renewalDueDate}</td>
@@ -1900,9 +1950,7 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
                       </td>
                       <td className="p-3">{t.jurisdiction}</td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-950/60 text-purple-300 border border-purple-800">
-                          {t.status}
-                        </span>
+                        <StatusBadge status={t.status} />
                       </td>
                       <td className="p-3 whitespace-nowrap text-gray-400">{t.filingDate}</td>
                       <td className="p-3 whitespace-nowrap">
@@ -2000,9 +2048,7 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
                       <td className="p-3 text-gray-300">{c.author}</td>
                       <td className="p-3">{c.jurisdiction}</td>
                       <td className="p-3">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950/60 text-rose-300 border border-rose-800">
-                          {c.status}
-                        </span>
+                        <StatusBadge status={c.status} />
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         <button
@@ -2197,6 +2243,123 @@ export const DataverseSchemaView: React.FC<DataverseSchemaViewProps> = ({
                       onChange={(e) => setNewPatent({ ...newPatent, title: e.target.value })}
                       className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2 text-white"
                     />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-gray-300 font-medium">Patent Abstract / Technical Description:</label>
+                      <button
+                        type="button"
+                        onClick={handleTriggerAutoClassify}
+                        disabled={isAutoClassifyingPatent}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-gradient-to-r from-amber-600 to-[#8B0000] hover:from-amber-500 hover:to-[#a60505] text-white font-bold text-[10px] shadow transition-all cursor-pointer"
+                      >
+                        <Sparkles className={`w-3 h-3 text-amber-200 ${isAutoClassifyingPatent ? "animate-spin" : ""}`} />
+                        <span>{isAutoClassifyingPatent ? "AI Auto-Classifying..." : "AI Auto-Classify (IPC & NACE)"}</span>
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="Enter technical invention summary to generate automatic IPC and NACE classifications..."
+                      value={newPatent.abstract || ""}
+                      onChange={(e) => setNewPatent({ ...newPatent, abstract: e.target.value })}
+                      className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2 text-white placeholder-gray-500"
+                    />
+                  </div>
+
+                  {/* AI Auto-Classification Suggestion Panel */}
+                  {patentClassificationResult && (
+                    <div className="p-3 rounded-xl bg-gradient-to-br from-[#2a0e28] to-[#1a061b] border border-amber-500/50 shadow-lg space-y-2 animate-fadeIn">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                          <span>AI Classification Suggestions</span>
+                        </div>
+                        <span className="text-[10px] font-mono text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-800">
+                          {patentClassificationResult.primaryIPC.relevance}% Confidence
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+                        <div className="p-2 rounded-lg bg-[#19061a] border border-[#48183a] space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase font-bold text-rose-300">Suggested IPC Code</span>
+                            <span className="font-mono font-bold text-amber-300">{patentClassificationResult.primaryIPC.code}</span>
+                          </div>
+                          <p className="text-gray-200 text-[10px] leading-tight font-medium">
+                            {patentClassificationResult.primaryIPC.title}
+                          </p>
+                          <p className="text-gray-400 text-[9px] italic">
+                            {patentClassificationResult.primaryIPC.rationale}
+                          </p>
+                        </div>
+
+                        <div className="p-2 rounded-lg bg-[#19061a] border border-[#48183a] space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] uppercase font-bold text-cyan-300">Suggested NACE Sector</span>
+                            <span className="font-mono font-bold text-amber-300">{patentClassificationResult.primaryNACE.code}</span>
+                          </div>
+                          <p className="text-gray-200 text-[10px] leading-tight font-medium">
+                            {patentClassificationResult.primaryNACE.title} ({patentClassificationResult.primaryNACE.sector})
+                          </p>
+                          <p className="text-gray-400 text-[9px] italic">
+                            {patentClassificationResult.primaryNACE.rationale}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 border-t border-[#48183a]/60">
+                        <span className="text-[10px] text-gray-400">
+                          Alternative IPCs:{" "}
+                          {patentClassificationResult.allIPC.slice(1, 3).map((alt) => (
+                            <button
+                              key={alt.code}
+                              type="button"
+                              onClick={() => handleApplyClassifyCode(alt.code, newPatent.naceCode || "J62.01")}
+                              className="ml-1 text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#331131] hover:bg-[#8B0000] text-rose-200 border border-[#521c40] cursor-pointer"
+                            >
+                              {alt.code}
+                            </button>
+                          ))}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleApplyClassifyCode(
+                              patentClassificationResult.primaryIPC.code,
+                              patentClassificationResult.primaryNACE.code
+                            )
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-[10px] shadow flex items-center gap-1 cursor-pointer"
+                        >
+                          <CheckCircle2 className="w-3 h-3 text-emerald-200" />
+                          <span>Apply Recommended Codes</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-gray-300 mb-1 font-medium">IPC Classification Code:</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. G06F 21/64"
+                        value={newPatent.ipcCode || ""}
+                        onChange={(e) => setNewPatent({ ...newPatent, ipcCode: e.target.value })}
+                        className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2 text-rose-300 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-300 mb-1 font-medium">NACE Sector Code:</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. J62.01"
+                        value={newPatent.naceCode || ""}
+                        onChange={(e) => setNewPatent({ ...newPatent, naceCode: e.target.value })}
+                        className="w-full bg-[#240e25] border border-[#48183a] rounded-lg p-2 text-cyan-300 font-mono"
+                      />
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>

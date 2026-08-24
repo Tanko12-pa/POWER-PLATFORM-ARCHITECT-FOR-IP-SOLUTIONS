@@ -575,6 +575,92 @@ Output format:
   }
 });
 
+// AI Auto-Classification for Patents (IPC & NACE codes)
+app.post("/api/gemini/classify-patent", async (req, res) => {
+  try {
+    const { title, description } = req.body;
+    if (!title && !description) {
+      return res.status(400).json({ error: "Title or description is required for classification." });
+    }
+
+    const ai = getGenAI();
+    if (!ai) {
+      return res.status(503).json({
+        error: "GEMINI_API_KEY is not configured on the server.",
+      });
+    }
+
+    const prompt = `You are the World Intellectual Property Organization (WIPO) and Eurostat Classification Specialist.
+Analyze the following patent invention title and description/abstract, then determine the most accurate International Patent Classification (IPC) codes and European NACE Rev. 2 economic sector codes.
+
+Patent Title: "${title || "N/A"}"
+Patent Description/Abstract: "${description || "N/A"}"
+
+Return ONLY valid JSON matching this structure without Markdown blocks:
+{
+  "primaryIPC": {
+    "code": "e.g. G06F 21/64",
+    "title": "Short title of IPC class",
+    "section": "e.g. Section G — Physics & Computing",
+    "relevance": 95,
+    "rationale": "Why this IPC class applies"
+  },
+  "allIPC": [
+    {
+      "code": "G06F 21/64",
+      "title": "Security mechanisms for data integrity",
+      "section": "Section G — Physics & Computing",
+      "relevance": 95,
+      "rationale": "High match on data integrity and cryptographic verification."
+    }
+  ],
+  "primaryNACE": {
+    "code": "e.g. J62.01",
+    "sector": "Information and Communication (J)",
+    "title": "Computer programming activities",
+    "relevance": 92,
+    "rationale": "Why this NACE code applies"
+  },
+  "allNACE": [
+    {
+      "code": "J62.01",
+      "sector": "Information and Communication (J)",
+      "title": "Computer programming activities",
+      "relevance": 92,
+      "rationale": "Core software algorithm development."
+    }
+  ],
+  "summary": "Concise summary of the patent's technical classification.",
+  "technicalField": "Primary technological domain"
+}`;
+
+    const { response } = await callGenAIWithResilience(ai, {
+      model: "gemini-3.7-flash",
+      contents: prompt,
+      config: {
+        systemInstruction: "You are an automated WIPO/EPO patent classification engine outputting pure JSON.",
+        responseMimeType: "application/json",
+      },
+      fallbackModels: ["gemini-flash-latest", "gemini-3.1-flash-lite"],
+    });
+
+    try {
+      const parsed = JSON.parse(response.text.trim());
+      res.json(parsed);
+    } catch {
+      // If parsing fails, clean out code fence
+      const cleaned = response.text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+      res.json(parsed);
+    }
+  } catch (error: any) {
+    console.error("Error in /api/gemini/classify-patent:", error);
+    res.status(500).json({
+      error: error.message || "Failed to classify patent with Gemini",
+    });
+  }
+});
+
 // Self-Maintenance & Auto-Upgrade Script Runner
 app.post("/api/maintenance/run", async (req, res) => {
   try {

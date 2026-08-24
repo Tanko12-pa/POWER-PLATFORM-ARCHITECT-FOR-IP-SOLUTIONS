@@ -40,6 +40,7 @@ import { officialIntegrationLinks } from "../../data/officialLinks";
 import { IPPipelineTimeline } from "../IPPipelineTimeline";
 import { LicensingDiffViewer } from "../LicensingDiffViewer";
 import { IPDependencyMapD3 } from "../IPDependencyMapD3";
+import { IPAssetRelationshipGraphD3 } from "../IPAssetRelationshipGraphD3";
 import {
   PatentInterviewData,
   TrademarkClearanceData,
@@ -929,6 +930,9 @@ Provide the standard 4-part structure (Summary, Detailed Analysis, Risk Assessme
           </div>
         </div>
       </div>
+
+      {/* D3.js Force-Directed Graph: IP Asset Relationships, Dependencies & Trade Secret Portfolio Moat */}
+      <IPAssetRelationshipGraphD3 />
 
       {/* D3.js Visual Topological Dependency Map: Copilot Agents, Flows, and Dataverse Tables */}
       <IPDependencyMapD3 />

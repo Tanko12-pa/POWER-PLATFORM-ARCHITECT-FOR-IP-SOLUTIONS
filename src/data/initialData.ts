@@ -297,6 +297,8 @@ export const initialPatents: IP_Patent[] = [
     ipType: "Patent",
     confidentialityLevel: "Public",
     claimsCount: 24,
+    ipcCode: "G06N 3/00",
+    naceCode: "J62.01",
     abstract:
       "A distributed system and low-code framework for orchestrating heterogeneous AI agents across transactional dataverse layers.",
   },
@@ -313,6 +315,8 @@ export const initialPatents: IP_Patent[] = [
     ipType: "Patent",
     confidentialityLevel: "Restricted",
     claimsCount: 18,
+    ipcCode: "G06F 21/60",
+    naceCode: "J63.11",
     abstract:
       "Methods and apparatus for dynamic DAX filter compilation and query pruning over 100M+ partition boundaries.",
   },
@@ -329,6 +333,8 @@ export const initialPatents: IP_Patent[] = [
     ipType: "Patent",
     confidentialityLevel: "Internal",
     claimsCount: 31,
+    ipcCode: "G06Q 50/18",
+    naceCode: "M69.10",
     abstract:
       "System for cross-referencing multi-jurisdictional patent priority claims within a unified relational graph schema.",
   },
@@ -345,6 +351,8 @@ export const initialPatents: IP_Patent[] = [
     ipType: "Patent",
     confidentialityLevel: "Public",
     claimsCount: 15,
+    ipcCode: "G06F 40/20",
+    naceCode: "J62.01",
     abstract:
       "Automated OCR parsing and contextual entity extraction for statutory response timeline computation.",
   },
