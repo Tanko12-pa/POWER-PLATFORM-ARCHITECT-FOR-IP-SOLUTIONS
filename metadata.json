@@ -1,0 +1,11 @@
+{
+  "name": "Power Platform Architect for IP Solutions",
+  "description": "Power Platform Architect for IP Solutions is an AI-driven platform that helps inventors, businesses, legal teams, startups, universities, and technology companies manage intellectual property (IP) assets including patents, trademarks, copyrights, trade secrets, licensing agreements, and IP portfolios through intelligent automation. The platform combines Artificial Intelligence with Microsoft Power Platform architecture.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

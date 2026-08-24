@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profiles",
+      "description": "User authentication, subscription details, and profile data",
+      "fields": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "subscriptionPlan": { "type": "string" },
+        "subscriptionStatus": { "type": "string" },
+        "trialStartDate": { "type": "string" },
+        "trialEndDate": { "type": "string" },
+        "isTrialActive": { "type": "boolean" },
+        "autoRenew": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "patents": {
+      "title": "Patents",
+      "description": "IP Patent filings, claims, and records",
+      "fields": {
+        "patentNumber": { "type": "string" },
+        "title": { "type": "string" },
+        "filingDate": { "type": "string" },
+        "grantDate": { "type": "string" },
+        "status": { "type": "string" },
+        "ownerAccount": { "type": "string" },
+        "jurisdiction": { "type": "string" },
+        "renewalDueDate": { "type": "string" },
+        "ipType": { "type": "string" },
+        "confidentialityLevel": { "type": "string" },
+        "claimsCount": { "type": "number" },
+        "abstract": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "trademarks": {
+      "title": "Trademarks",
+      "description": "IP Trademark filings, Nice classes, and registrations",
+      "fields": {
+        "trademarkNumber": { "type": "string" },
+        "markName": { "type": "string" },
+        "class": { "type": "string" },
+        "filingDate": { "type": "string" },
+        "registrationDate": { "type": "string" },
+        "status": { "type": "string" },
+        "ownerAccount": { "type": "string" },
+        "jurisdiction": { "type": "string" },
+        "renewalDueDate": { "type": "string" },
+        "ipType": { "type": "string" },
+        "confidentialityLevel": { "type": "string" },
+        "goodsServicesDesc": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "copyrights": {
+      "title": "Copyrights",
+      "description": "IP Copyright records, creative works, and registrations",
+      "fields": {
+        "registrationNumber": { "type": "string" },
+        "workTitle": { "type": "string" },
+        "author": { "type": "string" },
+        "creationDate": { "type": "string" },
+        "registrationDate": { "type": "string" },
+        "status": { "type": "string" },
+        "ownerAccount": { "type": "string" },
+        "jurisdiction": { "type": "string" },
+        "ipType": { "type": "string" },
+        "confidentialityLevel": { "type": "string" },
+        "workType": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "invoices": {
+      "title": "Billing Invoices",
+      "description": "Billing records, trial receipts, and PayPal payment invoices",
+      "fields": {
+        "invoiceNumber": { "type": "string" },
+        "date": { "type": "string" },
+        "planName": { "type": "string" },
+        "planType": { "type": "string" },
+        "amountUSD": { "type": "number" },
+        "status": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userId": { "type": "string" }
+      }
+    },
+    "auditLogs": {
+      "title": "System & Maintenance Logs",
+      "description": "A2A Judge deliberation logs and system maintenance records",
+      "fields": {
+        "date": { "type": "string" },
+        "changesApplied": { "type": "string" },
+        "issuesFound": { "type": "string" },
+        "status": { "type": "string" },
+        "executedBy": { "type": "string" }
+      }
+    }
+  }
+}

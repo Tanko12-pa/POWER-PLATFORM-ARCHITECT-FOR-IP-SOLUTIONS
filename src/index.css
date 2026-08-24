@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/* =========================================================
+   High-Contrast Light Mode & Accessibility Styles
+   ========================================================= */
+
+html.light,
+body.light,
+.light {
+  color-scheme: light;
+}
+
+/* Base Light Mode Canvas */
+.light,
+.light body,
+.light #root,
+.light .app-container {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Background Overrides for High-Contrast Mode */
+.light .bg-\[\#0f0a0a\] {
+  background-color: #f1f5f9 !important;
+}
+
+.light .bg-\[\#140b0d\],
+.light .bg-\[\#160a12\],
+.light .bg-\[\#190d1a\],
+.light .bg-\[\#150616\],
+.light .bg-\[\#1c081e\],
+.light .bg-\[\#1c0f1e\],
+.light .bg-\[\#1a1018\],
+.light .bg-\[\#1a1314\],
+.light .bg-\[\#200d23\],
+.light .bg-\[\#240e25\],
+.light .bg-\[\#250d27\],
+.light .bg-\[\#290d21\],
+.light .bg-\[\#2a102a\],
+.light .bg-\[\#2e132e\],
+.light .bg-\[\#341233\],
+.light .bg-\[\#220c24\],
+.light .bg-\[\#100511\],
+.light .bg-\[\#150a16\],
+.light .bg-\[\#170b18\],
+.light .bg-\[\#180c19\] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Card & Banner Gradients in Light Mode */
+.light .bg-gradient-to-r.from-\[\#290d21\],
+.light .bg-gradient-to-r.from-\[\#2c1015\] {
+  background: linear-gradient(to right, #f8fafc, #f1f5f9, #ffffff) !important;
+}
+
+/* Typography Overrides */
+.light .text-white {
+  color: #0f172a !important;
+}
+
+.light .text-gray-200,
+.light .text-gray-300,
+.light .text-gray-400 {
+  color: #334155 !important;
+}
+
+.light .text-\[\#d69fb2\],
+.light .text-\[\#c78297\],
+.light .text-\[\#ffd2de\] {
+  color: #722F37 !important;
+  font-weight: 600 !important;
+}
+
+/* High-Contrast Borders */
+.light .border-\[\#441835\],
+.light .border-\[\#4d1a3b\],
+.light .border-\[\#521c40\],
+.light .border-\[\#3b152e\],
+.light .border-\[\#341128\],
+.light .border-\[\#48183a\],
+.light .border-\[\#5a1c43\],
+.light .border-\[\#591d45\],
+.light .border-\[\#310f27\],
+.light .border-\[\#3f1535\],
+.light .border-\[\#2a0e28\],
+.light .border-\[\#722F37\]\/30,
+.light .border-\[\#722F37\]\/60 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Table High-Contrast Styling */
+.light table {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.light thead,
+.light thead tr {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+}
+
+.light thead th {
+  color: #334155 !important;
+  font-weight: 700 !important;
+}
+
+.light tbody tr {
+  border-bottom: 1px solid #e2e8f0 !important;
+  background-color: #ffffff !important;
+}
+
+.light tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+.light .divide-\[\#341128\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Form Controls in Light Mode */
+.light input,
+.light select,
+.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.light input::placeholder,
+.light textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Custom Scrollbars */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #8B0000;
+  border-radius: 4px;
+}
+
